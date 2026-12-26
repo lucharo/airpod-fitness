@@ -60,4 +60,13 @@ final class UpkeepTests: XCTestCase {
         XCTAssertTrue(tone.isRunning)
     }
 
+    func testBundledDefaultsDeclaration() async throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let info = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
+        let manifest = try XCTUnwrap(info as? [String: Any])
+        let uses = try XCTUnwrap(manifest["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        let defaults = uses.first { $0["NSPrivacyAccessedAPIType"] as? String == "NSPrivacyAccessedAPICategoryUserDefaults" }
+        let reasons = try XCTUnwrap(defaults?["NSPrivacyAccessedAPITypeReasons"] as? [String])
+        XCTAssertTrue(reasons.contains("CA92.1"))
+    }
 }

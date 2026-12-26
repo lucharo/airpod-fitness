@@ -41,7 +41,7 @@ struct SettingsView: View {
                     row("Measuring from", tracker.measuringFrom == "left" ? "Left AirPod" : tracker.measuringFrom == "right" ? "Right AirPod" : tracker.measuringFrom)
                     row("AirPod switches", "\(tracker.airPodSwitches)")
                     if let error = tracker.lastError {
-                        Text(error).foregroundStyle(.red)
+                        Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
                     }
                 }
 
