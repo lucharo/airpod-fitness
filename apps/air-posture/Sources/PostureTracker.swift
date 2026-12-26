@@ -37,7 +37,9 @@ final class PostureTracker: NSObject, ObservableObject {
     @Published var longestBackgroundGap = 0.0          // seconds
     @Published var backgroundSamples = 0
     @Published var secondsStill = 0.0
-    @Published var stillReminderMinutes = 30.0
+    @Published var stillReminderMinutes = UserDefaults.standard.object(forKey: "stillReminderMinutes") as? Double ?? 30 {
+        didSet { UserDefaults.standard.set(stillReminderMinutes, forKey: "stillReminderMinutes") }
+    }
     @Published var lastError: String?
 
     /// Degrees the head has dropped forward past the baseline (positive = down).
