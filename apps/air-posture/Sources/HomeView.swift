@@ -10,11 +10,26 @@ struct HomeView: View {
         NavigationStack {
             VStack(spacing: 20) {
                 Spacer(minLength: 0)
-                AngleGauge(tracker: tracker)
-                if !tracker.triedDemo {
-                    CalibrateButton(tracker: tracker)
-                        .buttonStyle(.bordered)
-                        .tint(.primary)
+                if tracker.baselinePitch == nil {
+                    VStack(spacing: 12) {
+                        Text("Calibrate to turn on posture nudges")
+                            .font(.title2.weight(.semibold))
+                        Text("Put your AirPods in. Tap Calibrate, then look straight ahead and hold still until the chime.")
+                            .foregroundStyle(.secondary)
+                        CalibrateButton(tracker: tracker, title: "Calibrate")
+                            .buttonStyle(.borderedProminent)
+                            .tint(.primary)
+                            .foregroundStyle(Color(uiColor: .systemBackground))
+                    }
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+                } else {
+                    AngleGauge(tracker: tracker)
+                    if !tracker.triedDemo {
+                        CalibrateButton(tracker: tracker)
+                            .buttonStyle(.bordered)
+                            .tint(.primary)
+                    }
                 }
                 Spacer(minLength: 0)
                 if tracker.suggestRecalibrate {

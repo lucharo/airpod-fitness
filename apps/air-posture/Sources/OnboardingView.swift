@@ -66,8 +66,12 @@ struct OnboardingView: View {
             Text("Works with AirPods Pro, AirPods 3 and 4, AirPods Max and Beats Fit Pro. iOS will ask for Motion permission; that is only for head movement.")
                 .foregroundStyle(.secondary)
             if !tracker.connected {
-                Button("No AirPods with you? Try a demo") { tracker.tryDemo() }
-                    .font(.subheadline)
+                Button { tracker.tryDemo() } label: {
+                    Text("No AirPods with you? Try a demo")
+                        .font(.subheadline)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
             }
         }
         .onAppear { tracker.start() }
@@ -89,8 +93,12 @@ struct OnboardingView: View {
             }
             if let w = tracker.calibrationWarning {
                 Label(w, systemImage: "exclamationmark.triangle").font(.footnote)
-                Button("It's right, I use a laptop. Continue") { finish() }
-                    .font(.subheadline)
+                Button { finish() } label: {
+                    Text("It's right, I use a laptop. Continue")
+                        .font(.subheadline)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
             }
         }
     }

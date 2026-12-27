@@ -12,6 +12,10 @@ The app measures where your head points, not where your back is. Slouching with 
 
 It is AirPods pitch minus the pitch saved at calibration ("look straight ahead and keep still"), so 0° is straight ahead and positive is down. Absolute pitch depends on how the bud sits in your ear, which is why only the difference is used. A rough check: after calibrating, look at the floor about a metre in front of your feet; the reading should be roughly 40 to 50°. The nudge angle is adjustable on the main screen (drag the dashed line or use − and +). (2026-11-05)
 
+## Why does Home ask me to calibrate again?
+
+The angle depends on how your AirPods sit in your ears. After relaunching, tap Calibrate and look straight ahead until the chime. Posture nudges need this new reference. Your nudge angle and move reminder interval are saved.
+
 ## Could the Apple Watch and iPhone triangulate the AirPods' position?
 
 No. Third-party apps cannot run code on AirPods, and iOS exposes no Bluetooth signal strength for them (which is metre-level anyway). Ultra-wideband ranges iPhone to Watch only, with distance but no direction on watchOS, and the AirPods earbuds have no UWB chip. A wrist also says nothing about the spine. Apple forum reports say headphone motion is unavailable on watchOS. (2026-11-03)

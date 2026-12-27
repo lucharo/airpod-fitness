@@ -29,7 +29,7 @@ final class FeedbackTone {
     private var chimeFrame = -1          // -1 = not chiming
     private var chimeLength = 0
     private var attached = false
-    private var observing = false
+    private var observation: Observation?
     private lazy var source: AVAudioSourceNode = {
         AVAudioSourceNode { [unowned self] _, _, frameCount, bufferList -> OSStatus in
             let buffers = UnsafeMutableAudioBufferListPointer(bufferList)
@@ -66,15 +66,17 @@ final class FeedbackTone {
 
     func start() throws {
         let session = AVAudioSession.sharedInstance()
+        observe()
         try session.setCategory(.playback, options: [.mixWithOthers])
         try session.setActive(true)
         updateRoute()
         connect()
         try engine.start()
-        observe()
     }
 
     func stop() {
+        observation = nil
+        interrupted = false
         engine.stop()
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
@@ -116,11 +118,27 @@ final class FeedbackTone {
         engine.connect(source, to: engine.mainMixerNode, format: mono)
     }
 
+    /// One lifetime per start. A pending callback from a previous run must not
+    /// recover audio even if tracking has already started again.
+    private final class Observation {
+        var tokens: [NSObjectProtocol] = []
+
+        deinit {
+            for token in tokens { NotificationCenter.default.removeObserver(token) }
+        }
+    }
+
     private func observe() {
-        guard !observing else { return }
-        observing = true
+        guard observation == nil else { return }
+        let run = Observation()
+        observation = run
+        let recover = { [weak self, weak run] in
+            guard run != nil else { return }
+            self?.resume()
+        }
         let nc = NotificationCenter.default
-        nc.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
+        run.tokens.append(nc.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self, weak run] note in
+            guard run != nil else { return }
             guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
                   let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
             if type == .began {
@@ -129,17 +147,18 @@ final class FeedbackTone {
                 return
             }
             // resume regardless of shouldResume: this app's audio is silent and mixes with others
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self?.resume() }
-        }
-        nc.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: recover)
+        })
+        run.tokens.append(nc.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self, weak run] _ in
+            guard run != nil else { return }
             self?.updateRoute()   // immediately, so a switch to the speaker is silent at once
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self?.resume() }
-        }
-        nc.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self?.resume() }
-        }
-        nc.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
-            self?.resume()
-        }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: recover)
+        })
+        run.tokens.append(nc.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: recover)
+        })
+        run.tokens.append(nc.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { _ in
+            recover()
+        })
     }
 }
