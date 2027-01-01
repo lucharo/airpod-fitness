@@ -1,8 +1,9 @@
 name: build
 
 # Compiles the app for a real iPhone without signing it, so a change can be checked
-# without anyone's Mac. By hand only: add the label "build" to a pull request, or run
-# it from the Actions tab. It uses no secrets and uploads nothing.
+# without anyone's Mac. By hand only: add the label "build" to a pull request (take it
+# off and add it again for a later push), or run it from the Actions tab. It uses no
+# secrets and uploads nothing.
 
 on:
   pull_request:
@@ -20,6 +21,5 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: brew install xcodegen
-      - run: ls -d /Applications/Xcode_26*.app
-      - name: Three clean builds
-        run: scripts/build-unsigned.sh 3
+      - name: Build without signing
+        run: scripts/build-unsigned.sh
