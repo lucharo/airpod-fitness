@@ -1,0 +1,25 @@
+name: build
+
+# Compiles the app for a real iPhone without signing it, so a change can be checked
+# without anyone's Mac. By hand only: add the label "build" to a pull request, or run
+# it from the Actions tab. It uses no secrets and uploads nothing.
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unsigned:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'build'
+    runs-on: macos-26  # the Xcode 26 the app is built with, as in testflight.yml
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install xcodegen
+      - run: ls -d /Applications/Xcode_26*.app
+      - name: Three clean builds
+        run: scripts/build-unsigned.sh 3
